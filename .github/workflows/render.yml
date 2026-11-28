@@ -1,0 +1,134 @@
+# Render "theo-soup" (In This Town: The Boy Who Left Soup on the Step)
+# with the roblox-story-kit engine in Blender, on GitHub runners.
+#
+# How it works:
+#   1. Six parallel jobs render shot groups with Eevee (software GL on the
+#      runner — Blender needs libEGL, installed below).
+#   2. The finish job collects all frames, builds the SFX cues, mixes
+#      voice + SFX (no music bed), burns one-word captions and uploads
+#      out/final.mp4 (1080x1920) + out/final_phone.mp4 (720x1280).
+#   3. Frames are also kept as artifacts per group, so a failed shot can
+#      be re-rendered alone (re-run the workflow with `shots` set to it).
+#
+# Run it: Actions -> "Render Theo Soup" -> Run workflow.
+# Default is a full final render (24 samples). For a first look, run
+# mode=preview instead (middle frame of each shot, 25% res).
+name: Render Theo Soup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Render mode"
+        type: choice
+        options: [final, preview]
+        default: final
+      shots:
+        description: "Shot ids to render (all, or e.g. 1-7)"
+        default: all
+      samples:
+        description: "Eevee samples per frame (final mode)"
+        default: "24"
+
+jobs:
+  render:
+    name: render ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 40 shots split across 6 parallel jobs. If `shots` is set to a
+        # single range, the matrix still runs but only that range renders
+        # (other groups finish instantly with no new frames).
+        group: ["1-7", "8-14", "15-21", "22-28", "29-34", "35-40"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-numpy \
+            fonts-dejavu-core fonts-liberation \
+            libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 \
+            libxkbcommon0 libsm6 libice6 libglvnd0 libglib2.0-0
+
+      - name: Install Blender 5.2.5
+        run: |
+          curl -sL -o /tmp/blender.tar.xz \
+            https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
+          "$HOME/blender/blender" -b --version
+
+      - name: Render shots
+        env:
+          SHOTS: ${{ inputs.shots == 'all' && matrix.group || inputs.shots }}
+        run: |
+          if [ "${{ inputs.mode }}" = "preview" ]; then
+            python3 tools/blend.py theo-soup preview "$SHOTS"
+          else
+            python3 tools/blend.py theo-soup final "$SHOTS" "${{ inputs.samples }}"
+          fi
+
+      - name: Upload frames
+        if: inputs.mode == 'final'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.group }}
+          path: videos/theo-soup/frames/
+          if-no-files-found: warn
+
+      - name: Upload preview tiles
+        if: inputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.group }}
+          path: videos/theo-soup/preview/
+          if-no-files-found: warn
+
+  finish:
+    name: finish video
+    needs: render
+    if: inputs.mode == 'final'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-numpy \
+            fonts-dejavu-core fonts-liberation \
+            libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 \
+            libxkbcommon0 libsm6 libice6 libglvnd0 libglib2.0-0
+
+      - name: Install Blender 5.2.5
+        run: |
+          curl -sL -o /tmp/blender.tar.xz \
+            https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Collect frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: videos/theo-soup/frames/
+          merge-multiple: true
+
+      - name: Build SFX cues + finish video
+        run: |
+          python3 tools/blend.py theo-soup cues
+          python3 tools/finish.py theo-soup --no-music
+          ls -lh videos/theo-soup/out/
+
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: theo-soup-final
+          path: |
+            videos/theo-soup/out/final.mp4
+            videos/theo-soup/out/final_phone.mp4
+          if-no-files-found: error
