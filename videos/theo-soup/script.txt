@@ -1,0 +1,12 @@
+# In This Town — The Boy Who Left Soup on the Step
+# Original fiction by Muse. 384 words. Narration: Piper en_US-danny-low
+# (pre-recorded in audio/voice.wav + voice.mp3; word timings in audio/words.json,
+# measured with faster-whisper, medium.en). Lines starting with # are notes.
+In this town, everybody locks their door at six, except me.
+Knock. Knock. Knock.
+You see, at six o'clock, every door locks. Click, click, click. Because of the old man at the end of the street. Mr. Bram. Everybody says he is a monster. He shouts. He scares the kids. So everybody locks their door. And nobody talks to him.
+Except me. Every night, I put a bowl of soup on my step. My mum taught me one thing. If someone is scary, maybe they are just hungry. So I leave the soup. And every morning, the bowl is empty. And in its place, there is always something small. A button. A marble. A flower.
+Then one night, I stayed up. I hid behind the curtain. And I saw him. Mr. Bram. He was not a monster. He was old. And thin. And shaking. He ate the soup like it was his first meal in days. And he put a marble in the bowl. Because that was all he had. And he whispered, thank you.
+Then the town found out. They told me to stop. They locked my door for me. They took my soup away. And the next morning, Mr. Bram's house went dark. And I thought: that is it. I scared him away. For good.
+So the next night, I did not leave soup on my step. I took the soup to his door. And I knocked. Knock. Knock. Knock. And the door opened. And Mr. Bram cried. And inside his house, I saw it. The whole house was full of buttons, and marbles, and flowers. He kept every single one. And on the wall, there was a photo. Mr. Bram, young, smiling, in front of a soup shop. He used to feed this whole town. And then his shop burned down. And everybody forgot him. Except me. I fed him back.
+The next night, it was not just my bowl on the step. It was every bowl, on every step, in the whole town. And Mr. Bram did not eat alone anymore. He ate at our table. And he told us stories. And for the first time, the whole town unlocked their doors at six. In this town, everybody locked their door at six, except me. And tonight, nobody locked theirs.
