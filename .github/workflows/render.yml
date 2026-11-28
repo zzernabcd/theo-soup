@@ -54,8 +54,19 @@ jobs:
 
       - name: Install Blender 5.2.5
         run: |
-          curl -sL -o /tmp/blender.tar.xz \
-            https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          for url in \
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz" \
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz" \
+            "https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"; do
+            echo "Trying $url"
+            if curl -fSL -o /tmp/blender.tar.xz "$url" && [ "$(stat -c%s /tmp/blender.tar.xz)" -gt 100000000 ] && xz -t /tmp/blender.tar.xz; then
+              echo "Blender downloaded OK from $url"
+              break
+            fi
+            echo "Download failed, trying next mirror"
+            rm -f /tmp/blender.tar.xz
+          done
+          test -f /tmp/blender.tar.xz
           mkdir -p "$HOME/blender"
           tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
           echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
@@ -105,11 +116,23 @@ jobs:
 
       - name: Install Blender 5.2.5
         run: |
-          curl -sL -o /tmp/blender.tar.xz \
-            https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          for url in \
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz" \
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz" \
+            "https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"; do
+            echo "Trying $url"
+            if curl -fSL -o /tmp/blender.tar.xz "$url" && [ "$(stat -c%s /tmp/blender.tar.xz)" -gt 100000000 ] && xz -t /tmp/blender.tar.xz; then
+              echo "Blender downloaded OK from $url"
+              break
+            fi
+            echo "Download failed, trying next mirror"
+            rm -f /tmp/blender.tar.xz
+          done
+          test -f /tmp/blender.tar.xz
           mkdir -p "$HOME/blender"
           tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
           echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
+          "$HOME/blender/blender" -b --version
 
       - name: Collect frames
         uses: actions/download-artifact@v4
